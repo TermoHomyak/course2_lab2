@@ -22,6 +22,9 @@ jobs:
           - os: windows-latest
             preset: windows-gcc
             shell: 'msys2 {0}'
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,15 +39,12 @@ jobs:
             mingw-w64-x86_64-ninja
 
       - name: Версии инструментов
-        shell: ${{ matrix.shell }}
         run: cmake --version && ninja --version && g++ --version
 
       - name: Конфигурация
-        shell: ${{ matrix.shell }}
         run: cmake --preset ${{ matrix.preset }}
 
       - name: Сборка
-        shell: ${{ matrix.shell }}
         run: cmake --build --preset ${{ matrix.preset }}
 
       - name: Загрузка бинарника
