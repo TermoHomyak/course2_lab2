@@ -1,0 +1,57 @@
+name: C++ CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Сборка (${{ matrix.preset }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            preset: linux-gcc
+            shell: bash
+          - os: windows-latest
+            preset: windows-gcc
+            shell: 'msys2 {0}'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установка GCC и Ninja (Windows)
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+
+      - name: Версии инструментов
+        shell: ${{ matrix.shell }}
+        run: cmake --version && ninja --version && g++ --version
+
+      - name: Конфигурация
+        shell: ${{ matrix.shell }}
+        run: cmake --preset ${{ matrix.preset }}
+
+      - name: Сборка
+        shell: ${{ matrix.shell }}
+        run: cmake --build --preset ${{ matrix.preset }}
+
+      - name: Загрузка бинарника
+        uses: actions/upload-artifact@v4
+        with:
+          name: course2_lab2-${{ matrix.preset }}
+          path: |
+            build/${{ matrix.preset }}/course2_lab2
+            build/${{ matrix.preset }}/course2_lab2.exe
+          if-no-files-found: error
