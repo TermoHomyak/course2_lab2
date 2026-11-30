@@ -37,6 +37,11 @@ jobs:
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-cmake
             mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-boost
+
+      - name: Установка Ninja и Boost (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libboost-test-dev
 
       - name: Версии инструментов
         run: cmake --version && ninja --version && g++ --version
@@ -46,6 +51,9 @@ jobs:
 
       - name: Сборка
         run: cmake --build --preset ${{ matrix.preset }}
+
+      - name: Тесты
+        run: ctest --test-dir build/${{ matrix.preset }} --output-on-failure
 
       - name: Загрузка бинарника
         uses: actions/upload-artifact@v4
