@@ -24,14 +24,14 @@ int main()
         }
 
         std::sort(ip_pool.begin(), ip_pool.end(), std::greater<>{});
-        for (const auto& [a, b, c, d] : ip_pool){
-            std::cout << a << '.' << b << '.' << c << '.' << d << '\n';
+        for (const auto& ip : ip_pool){
+            print_ip(ip);
         }
 
         constexpr Ip target = generate_ip(1356);
         static_assert(std::get<0>(target) >= 0);
-
-       print_ip(target);
+        
+        print_ip(target);
 
         if (std::find(ip_pool.begin(), ip_pool.end(), target) != ip_pool.end()){
             std::cout << "Target IP was found in IP pool\n";
